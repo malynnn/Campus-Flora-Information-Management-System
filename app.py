@@ -69,7 +69,7 @@ def get_plants():
         sql += " AND p.category_id = %s"
         params.append(int(category_id))
 
-    sql += " ORDER BY CASE WHEN p.image_url IS NULL THEN 1 ELSE 0 END ASC, p.id ASC"
+    sql += " ORDER BY COALESCE(p.rank_num, 999) ASC, p.quantity DESC, p.scientific_name ASC"
     
     plants = db.execute_query(sql, tuple(params))
     return jsonify({"status": "success", "count": len(plants), "plants": plants})

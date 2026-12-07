@@ -172,6 +172,14 @@ function filterPlants() {
     }
 }
 
+const STATUS_COLOR_MAP = {
+    "Least Concern": "badge-least-concern",
+    "Vulnerable": "badge-vulnerable",
+    "Concerning": "badge-concerning",
+    "Endangered": "badge-concerning",
+    "Critically Endangered": "badge-concerning"
+};
+
 /**
  * Render Plant Cards HTML
  */
@@ -192,13 +200,12 @@ function renderPlantGrid(plants) {
 
     let html = "";
     plants.forEach(plant => {
-        const statusBadgeClass = plant.conservation_status === "Vulnerable" 
-            ? "badge-vulnerable" 
-            : plant.conservation_status === "Concerning"
-            ? "badge-concerning"
-            : "badge-least-concern";
+        const statusBadgeClass = STATUS_COLOR_MAP[plant.conservation_status] || "badge-least-concern";
 
         const categoryName = plant.category_name || "Campus Flora";
+        const quantityText = plant.quantity
+            ? `${plant.quantity} individual(s)${plant.percentage ? ` (${escapeHtml(plant.percentage)})` : ''}`
+            : 'Not recorded';
 
         const imgSection = plant.image_url
             ? `<img src="${plant.image_url}" 
@@ -225,9 +232,10 @@ function renderPlantGrid(plants) {
                         <h3 class="plant-common-name">${escapeHtml(plant.common_name)}</h3>
                         <div class="plant-meta-info">
                             <div><i class="fas fa-layer-group"></i> <strong>Family:</strong> ${escapeHtml(plant.family)}</div>
+                            ${plant.plant_habit ? `<div><i class="fas fa-seedling"></i> <strong>Plant Habit:</strong> ${escapeHtml(plant.plant_habit)}</div>` : ''}
                             <div><i class="fas fa-map-marker-alt"></i> <strong>Location:</strong> ${escapeHtml(plant.location_in_campus)}</div>
                             <div><i class="fas fa-tag"></i> <strong>Category:</strong> ${escapeHtml(categoryName)}</div>
-                            <div><i class="fas fa-hashtag"></i> <strong>Quantity in PUPQC:</strong> ${plant.quantity ? plant.quantity + ' individual(s)' : 'Not recorded'}</div>
+                            <div><i class="fas fa-hashtag"></i> <strong>Quantity in PUPQC:</strong> ${quantityText}</div>
                         </div>
                         <p class="card-text text-muted small flex-grow-1">
                             ${truncateText(plant.description || '', 90)}
@@ -257,6 +265,10 @@ async function openPlantModal(plantId) {
     document.getElementById("modalScientificName").textContent = plant.scientific_name;
     document.getElementById("modalLocalName").textContent = plant.local_name || plant.common_name;
     document.getElementById("modalFamily").textContent = plant.family;
+    const habitEl = document.getElementById("modalHabit");
+    if (habitEl) {
+        habitEl.textContent = plant.plant_habit || "Not specified";
+    }
     document.getElementById("modalLocation").textContent = plant.location_in_campus;
     document.getElementById("modalCategory").textContent = plant.category_name || "General Flora";
     document.getElementById("modalConservation").textContent = plant.conservation_status || "Least Concern";
@@ -266,19 +278,14 @@ async function openPlantModal(plantId) {
 
     const qtyEl = document.getElementById("modalQuantity");
     if (qtyEl) {
-        qtyEl.textContent = plant.quantity ? `${plant.quantity} individual(s) recorded in PUPQC` : "Not recorded";
+        qtyEl.textContent = plant.quantity
+            ? `${plant.quantity} individual(s) recorded in PUPQC${plant.percentage ? ` (${plant.percentage} of all plants)` : ''}`
+            : "Not recorded";
     }
 
     // Set conservation badge color
     const conservationBadge = document.getElementById("modalConservation");
-    const statusColorMap = {
-        "Least Concern": "badge-least-concern",
-        "Vulnerable": "badge-vulnerable",
-        "Concerning": "badge-concerning",
-        "Endangered": "badge-concerning",
-        "Critically Endangered": "badge-concerning"
-    };
-    conservationBadge.className = "badge px-3 py-2 fs-6 " + (statusColorMap[plant.conservation_status] || "badge-least-concern");
+    conservationBadge.className = "badge px-3 py-2 fs-6 " + (STATUS_COLOR_MAP[plant.conservation_status] || "badge-least-concern");
 
     // Build carousel
     const carouselInner = document.getElementById("carouselInner");

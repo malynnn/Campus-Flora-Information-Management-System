@@ -75,16 +75,25 @@ def init_sqlite_db():
         ecological_role TEXT,
         image_url TEXT DEFAULT '/static/images/plants/default_plant.jpg',
         quantity INTEGER DEFAULT 0,
+        plant_habit TEXT,
+        percentage TEXT,
+        rank_num INTEGER,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (category_id) REFERENCES categories (id)
     );
     """)
 
-    try:
-        cursor.execute("ALTER TABLE plants ADD COLUMN quantity INTEGER DEFAULT 0")
-    except Exception:
-        pass
+    for col_def in (
+        "quantity INTEGER DEFAULT 0",
+        "plant_habit TEXT",
+        "percentage TEXT",
+        "rank_num INTEGER",
+    ):
+        try:
+            cursor.execute(f"ALTER TABLE plants ADD COLUMN {col_def}")
+        except Exception:
+            pass
 
     # Check if data already exists
     cursor.execute("SELECT COUNT(*) FROM categories")
